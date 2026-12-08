@@ -301,3 +301,74 @@ async function loadWeather() {
 
 loadWeather();
 setInterval(loadWeather, 15 * 60 * 1000);
+
+// ---------- 5:00 PM Kansas City countdown ----------
+const KC_TZ = "America/Chicago";
+const COUNTDOWN_HOUR = 17; // 5:00 PM
+const countdownEl = document.getElementById("countdown-value");
+
+// Returns the wall-clock date/time parts of a given instant in Kansas City
+function getKCParts(date) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: KC_TZ,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hourCycle: "h23"
+  }).formatToParts(date);
+
+  const get = (type) => Number(parts.find((p) => p.type === type).value);
+  return {
+    y: get("year"),
+    m: get("month"),
+    d: get("day"),
+    h: get("hour"),
+    mi: get("minute"),
+    s: get("second")
+  };
+}
+
+// Converts a Kansas City wall-clock time (y, m, d, hour) into a real epoch timestamp
+function kcWallToEpoch(y, m, d, hour) {
+  const asUTC = Date.UTC(y, m - 1, d, hour, 0, 0);
+  const p = getKCParts(new Date(asUTC));
+  const shownAsUTC = Date.UTC(p.y, p.m - 1, p.d, p.h, p.mi, p.s);
+  const offset = shownAsUTC - asUTC; // negative for CST/CDT
+  return asUTC - offset;
+}
+
+// Next 5:00 PM in Kansas City after the given instant
+function getNextFivePM(now) {
+  const p = getKCParts(now);
+  let target = kcWallToEpoch(p.y, p.m, p.d, COUNTDOWN_HOUR);
+
+  if (target <= now.getTime()) {
+    // Today's 5 PM has passed, so roll over to tomorrow's 5 PM
+    const tomorrow = new Date(Date.UTC(p.y, p.m - 1, p.d + 1, 12));
+    target = kcWallToEpoch(
+      tomorrow.getUTCFullYear(),
+      tomorrow.getUTCMonth() + 1,
+      tomorrow.getUTCDate(),
+      COUNTDOWN_HOUR
+    );
+  }
+  return target;
+}
+
+function updateCountdown() {
+  const now = new Date();
+  const remainingSec = Math.max(0, Math.floor((getNextFivePM(now) - now.getTime()) / 1000));
+
+  const hh = String(Math.floor(remainingSec / 3600)).padStart(2, "0");
+  const mm = String(Math.floor((remainingSec % 3600) / 60)).padStart(2, "0");
+  const ss = String(remainingSec % 60).padStart(2, "0");
+
+  countdownEl.textContent = `${hh}:${mm}:${ss}`;
+}
+
+updateCountdown();
+setInterval(updateCountdown, 1000);
+

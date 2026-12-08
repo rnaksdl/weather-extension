@@ -383,6 +383,25 @@
       color: var(--text-primary);
       font-variant-numeric: tabular-nums;
     }
+
+    .countdown {
+      margin-top: 10px;
+      display: flex;
+      justify-content: center;
+      align-items: baseline;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .countdown-value {
+      color: var(--text-primary);
+      font-weight: 600;
+      letter-spacing: 0.02em;
+    }
+
   </style>
 </head>
 <body style="background-color: #000000;">
@@ -399,6 +418,10 @@
         <span id="today-hl">H:--°  L:--°</span>
         <span class="precip-val" id="current-precip">--%</span>
       </div>
+      <div class="countdown">
+        <span class="countdown-value" id="countdown-value">--:--:--</span>
+      </div>
+
     </section>
 
     <section class="forecast-card">
